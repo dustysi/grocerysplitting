@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grocery Cost Splitter</title>
+<script>
+  function calculate() {
+      const payer = document.querySelector('input[name="payer"]:checked').value;
+    const total = parseFloat(document.getElementById('total').value) || 0;
+    const p1Items = document.getElementById('p1').value.split('\n').filter(Boolean).map(parseFloat);
+    const p2Items = document.getElementById('p2').value.split('\n').filter(Boolean).map(parseFloat);
+    const p1Total = p1Items.reduce((a, b) => a + (isNaN(b) ? 0 : b), 0);
+    const p2Total = p2Items.reduce((a, b) => a + (isNaN(b) ? 0 : b), 0);
+    const shared = total - p1Total - p2Total;
+    const sharedEach = shared / 2;
+    const p1Share = p1Total + sharedEach;
+    const p2Share = p2Total + sharedEach;
+    let result;
+      if (payer === "1") {
+        result = `Person 2 owes Person 1: $${p2Share.toFixed(2)}`;
+    } else {
+        result = `Person 1 owes Person 2: $${p1Share.toFixed(2)}`;
+    }
+    let message = '';
+    if (shared < 0) {
+        message = 'Warning: line items exceed total bill. ';
+    }
+    document.getElementById('result').textContent = message + result;
+}
+</script>
+</head>
+<body>
+<h1>Grocery Cost Splitter</h1>
+<form onsubmit="calculate(); return false;">
+  <div>
+      <label>Who paid?</label>
+      <label><input type="radio" name="payer" value="1" checked> Person 1</label>
+      <label><input type="radio" name="payer" value="2"> Person 2</label>
+  </div>
+  <div>
+    <label>Total Bill: $<input type="number" step="0.01" id="total"></label>
+  </div>
+  <div>
+    <label>Person 1 Items (one per line):</label><br>
+    <textarea id="p1" rows="5" cols="20"></textarea>
+  </div>
+  <div>
+    <label>Person 2 Items (one per line):</label><br>
+    <textarea id="p2" rows="5" cols="20"></textarea>
+  </div>
+  <button type="submit">Calculate</button>
+</form>
+<p id="result"></p>
+</body>
+</html>
